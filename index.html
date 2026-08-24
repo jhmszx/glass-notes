@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color"
+      content="#090b1a">
+
+<meta name="description"
+      content="Aesthetic glass-style notes app">
+
+<link rel="manifest"
+      href="manifest.json">
+
+<title>Glass Notes</title>
+
+
+<style>
+
+/* =========================
+   BASIC
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+}
+
+body {
+
+    font-family: Arial, sans-serif;
+
+    color: white;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 10% 20%,
+            #4338ca,
+            transparent 35%
+        ),
+
+        radial-gradient(
+            circle at 90% 20%,
+            #0891b2,
+            transparent 35%
+        ),
+
+        radial-gradient(
+            circle at 50% 100%,
+            #7c3aed,
+            transparent 40%
+        ),
+
+        #080b18;
+}
+
+
+/* =========================
+   BACKGROUND
+========================= */
+
+.background {
+
+    position: fixed;
+
+    inset: 0;
+
+    overflow: hidden;
+
+    pointer-events: none;
+}
+
+.blob {
+
+    position: absolute;
+
+    border-radius: 50%;
+
+    filter: blur(80px);
+
+    opacity: 0.35;
+
+    animation:
+        drift 12s
+        infinite alternate
+        ease-in-out;
+}
+
+.blob.one {
+
+    width: 300px;
+    height: 300px;
+
+    background: #6366f1;
+
+    top: 5%;
+    left: 10%;
+}
+
+.blob.two {
+
+    width: 350px;
+    height: 350px;
+
+    background: #06b6d4;
+
+    right: 5%;
+    top: 30%;
+
+    animation-delay: 2s;
+}
+
+.blob.three {
+
+    width: 300px;
+    height: 300px;
+
+    background: #a855f7;
+
+    bottom: -80px;
+    left: 40%;
+
+    animation-delay: 4s;
+}
+
+@keyframes drift {
+
+    from {
+        transform: translate(0, 0);
+    }
+
+    to {
+        transform: translate(60px, -40px);
+    }
+}
+
+
+/* =========================
+   APP
+========================= */
+
+.app {
+
+    position: relative;
+
+    display: flex;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 2;
+}
+
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+
+    width: 300px;
+
+    height: 100%;
+
+    padding: 25px;
+
+    background:
+        rgba(255,255,255,0.08);
+
+    border-right:
+        1px solid
+        rgba(255,255,255,0.15);
+
+    backdrop-filter:
+        blur(25px);
+
+    -webkit-backdrop-filter:
+        blur(25px);
+
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+.logo {
+
+    font-size: 25px;
+
+    font-weight: bold;
+
+    margin-bottom: 25px;
+}
+
+
+/* =========================
+   NEW NOTE
+========================= */
+
+.new-note {
+
+    width: 100%;
+
+    padding: 14px;
+
+    border: none;
+
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #6366f1,
+            #06b6d4
+        );
+
+    color: white;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    margin-bottom: 20px;
+
+    transition: 0.3s;
+}
+
+.new-note:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 10px 25px
+        rgba(59,130,246,0.35);
+}
+
+
+/* =========================
+   SEARCH
+========================= */
+
+.search {
+
+    width: 100%;
+
+    padding: 13px 15px;
+
+    border-radius: 13px;
+
+    border:
+        1px solid
+        rgba(255,255,255,0.18);
+
+    background:
+        rgba(255,255,255,0.08);
+
+    color: white;
+
+    outline: none;
+
+    margin-bottom: 20px;
+}
+
+.search::placeholder {
+
+    color:
+        rgba(255,255,255,0.5);
+}
+
+
+/* =========================
+   NOTE LIST
+========================= */
+
+.note-list {
+
+    flex: 1;
+
+    overflow-y: auto;
+}
+
+.note-list::-webkit-scrollbar {
+
+    width: 5px;
+}
+
+.note-list::-webkit-scrollbar-thumb {
+
+    background:
+        rgba(255,255,255,0.2);
+
+    border-radius: 10px;
+}
+
+
+.note-item {
+
+    padding: 14px;
+
+    margin-bottom: 10px;
+
+    border-radius: 14px;
+
+    background:
+        rgba(255,255,255,0.06);
+
+    border:
+        1px solid transparent;
+
+    cursor: pointer;
+
+    transition: 0.25s;
+}
+
+.note-item:hover {
+
+    background:
+        rgba(255,255,255,0.12);
+}
+
+.note-item.active {
+
+    background:
+        rgba(255,255,255,0.15);
+
+    border-color:
+        rgba(255,255,255,0.25);
+}
+
+.note-item-title {
+
+    font-weight: bold;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    margin-bottom: 5px;
+}
+
+.note-item-preview {
+
+    font-size: 12px;
+
+    opacity: 0.55;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+
+/* =========================
+   MAIN
+========================= */
+
+.main {
+
+    flex: 1;
+
+    height: 100%;
+
+    padding: 35px;
+
+    overflow-y: auto;
+}
+
+
+.editor {
+
+    width: min(850px, 100%);
+
+    margin: auto;
+
+    min-height: 100%;
+
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+/* =========================
+   TOP BAR
+========================= */
+
+.top-bar {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 20px;
+}
+
+.status {
+
+    font-size: 13px;
+
+    opacity: 0.5;
+}
+
+.delete-button {
+
+    border: none;
+
+    background:
+        rgba(255,255,255,0.08);
+
+    color: white;
+
+    padding: 10px 15px;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+}
+
+.delete-button:hover {
+
+    background:
+        rgba(255,80,80,0.25);
+}
+
+
+/* =========================
+   TITLE
+========================= */
+
+.title {
+
+    width: 100%;
+
+    border: none;
+
+    outline: none;
+
+    background: transparent;
+
+    color: white;
+
+    font-size: 40px;
+
+    font-weight: bold;
+
+    margin-bottom: 10px;
+}
+
+.title::placeholder {
+
+    color:
+        rgba(255,255,255,0.3);
+}
+
+
+/* =========================
+   DATE
+========================= */
+
+.date {
+
+    font-size: 13px;
+
+    opacity: 0.45;
+
+    margin-bottom: 25px;
+}
+
+
+/* =========================
+   CONTENT
+========================= */
+
+.content {
+
+    width: 100%;
+
+    min-height: 450px;
+
+    resize: none;
+
+    border: none;
+
+    outline: none;
+
+    color: white;
+
+    font-size: 17px;
+
+    line-height: 1.8;
+
+    padding: 25px;
+
+    border-radius: 25px;
+
+    background:
+        rgba(255,255,255,0.08);
+
+    border:
+        1px solid
+        rgba(255,255,255,0.16);
+
+    backdrop-filter:
+        blur(20px);
+
+    -webkit-backdrop-filter:
+        blur(20px);
+
+    box-shadow:
+
+        0 20px 50px
+        rgba(0,0,0,0.18),
+
+        inset 0 1px
+        rgba(255,255,255,0.12);
+}
+
+.content::placeholder {
+
+    color:
+        rgba(255,255,255,0.35);
+}
+
+
+/* =========================
+   COLORS
+========================= */
+
+.color-section {
+
+    margin-top: 20px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+.color-label {
+
+    font-size: 13px;
+
+    opacity: 0.6;
+}
+
+.color {
+
+    width: 25px;
+    height: 25px;
+
+    border-radius: 50%;
+
+    border: 2px solid
+        rgba(255,255,255,0.3);
+
+    cursor: pointer;
+}
+
+.color.active {
+
+    border:
+        3px solid white;
+}
+
+.color.blue {
+    background: #38bdf8;
+}
+
+.color.purple {
+    background: #a78bfa;
+}
+
+.color.pink {
+    background: #f472b6;
+}
+
+.color.green {
+    background: #34d399;
+}
+
+.color.orange {
+    background: #fb923c;
+}
+
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty {
+
+    height: 100%;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+
+    opacity: 0.45;
+}
+
+
+/* =========================
+   INSTALL BUTTON
+========================= */
+
+.install-button {
+
+    display: none;
+
+    width: 100%;
+
+    padding: 12px;
+
+    margin-bottom: 12px;
+
+    border: 1px solid
+        rgba(255,255,255,0.2);
+
+    border-radius: 13px;
+
+    background:
+        rgba(255,255,255,0.1);
+
+    color: white;
+
+    cursor: pointer;
+
+    font-size: 14px;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 750px) {
+
+    body {
+        overflow: auto;
+    }
+
+    .app {
+        flex-direction: column;
+        height: auto;
+        min-height: 100%;
+    }
+
+    .sidebar {
+
+        width: 100%;
+
+        height: auto;
+
+        min-height: 250px;
+
+        padding: 18px;
+
+        border-right: none;
+
+        border-bottom:
+            1px solid
+            rgba(255,255,255,0.15);
+    }
+
+    .note-list {
+
+        max-height: 150px;
+    }
+
+    .main {
+
+        width: 100%;
+
+        height: auto;
+
+        min-height: 600px;
+
+        padding: 20px;
+    }
+
+    .title {
+
+        font-size: 30px;
+    }
+
+    .content {
+
+        min-height: 400px;
+    }
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="background">
+
+    <div class="blob one"></div>
+
+    <div class="blob two"></div>
+
+    <div class="blob three"></div>
+
+</div>
+
+
+<div class="app">
+
+
+    <aside class="sidebar">
+
+
+        <div class="logo">
+            Glass Notes
+        </div>
+
+
+        <button
+            id="installButton"
+            class="install-button"
+        >
+            Install Glass Notes
+        </button>
+
+
+        <button
+            class="new-note"
+            onclick="createNote()"
+        >
+            + New Note
+        </button>
+
+
+        <input
+
+            id="search"
+
+            class="search"
+
+            type="text"
+
+            placeholder="Search notes..."
+
+            oninput="searchNotes()"
+
+        >
+
+
+        <div
+            id="noteList"
+            class="note-list"
+        ></div>
+
+
+    </aside>
+
+
+    <main class="main">
+
+
+        <div
+            id="editor"
+            class="editor"
+        >
+
+            <div class="empty">
+
+                <div>
+
+                    <h2>
+                        Your notes
+                    </h2>
+
+                    <p>
+                        Create a note to get started.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </main>
+
+
+</div>
+
+
+<script>
+
+
+/* =========================
+   NOTES
+========================= */
+
+let notes =
+    JSON.parse(
+        localStorage.getItem(
+            "glassNotes"
+        )
+    ) || [];
+
+
+let currentNote = null;
+
+
+/* =========================
+   SAVE
+========================= */
+
+function saveNotes() {
+
+    localStorage.setItem(
+        "glassNotes",
+        JSON.stringify(notes)
+    );
+
+}
+
+
+/* =========================
+   CREATE
+========================= */
+
+function createNote() {
+
+    const note = {
+
+        id: Date.now(),
+
+        title: "Untitled Note",
+
+        content: "",
+
+        color: "blue",
+
+        date:
+            new Date()
+                .toLocaleString()
+
+    };
+
+
+    notes.unshift(note);
+
+
+    saveNotes();
+
+
+    renderNoteList();
+
+
+    openNote(note.id);
+
+}
+
+
+/* =========================
+   OPEN
+========================= */
+
+function openNote(id) {
+
+    currentNote =
+        notes.find(
+            note => note.id === id
+        );
+
+
+    if (!currentNote)
+        return;
+
+
+    renderEditor();
+
+    renderNoteList();
+
+}
+
+
+/* =========================
+   EDITOR
+========================= */
+
+function renderEditor() {
+
+    const editor =
+        document.getElementById(
+            "editor"
+        );
+
+
+    editor.innerHTML = `
+
+        <div class="top-bar">
+
+            <div
+                id="status"
+                class="status"
+            >
+                Saved
+            </div>
+
+
+            <button
+
+                class="delete-button"
+
+                onclick="deleteNote()"
+
+            >
+
+                Delete
+
+            </button>
+
+        </div>
+
+
+        <input
+
+            id="title"
+
+            class="title"
+
+            value="${escapeHTML(
+                currentNote.title
+            )}"
+
+            placeholder="Untitled Note"
+
+            oninput="updateTitle()"
+
+        >
+
+
+        <div class="date">
+
+            ${escapeHTML(
+                currentNote.date
+            )}
+
+        </div>
+
+
+        <textarea
+
+            id="content"
+
+            class="content"
+
+            placeholder="Start writing..."
+
+            oninput="updateContent()"
+
+        >${escapeHTML(
+            currentNote.content
+        )}</textarea>
+
+
+        <div class="color-section">
+
+            <span class="color-label">
+                Note color
+            </span>
+
+
+            <div
+                class="color blue
+                ${currentNote.color === "blue"
+                    ? "active"
+                    : ""}"
+                onclick="changeColor('blue')"
+            ></div>
+
+
+            <div
+                class="color purple
+                ${currentNote.color === "purple"
+                    ? "active"
+                    : ""}"
+                onclick="changeColor('purple')"
+            ></div>
+
+
+            <div
+                class="color pink
+                ${currentNote.color === "pink"
+                    ? "active"
+                    : ""}"
+                onclick="changeColor('pink')"
+            ></div>
+
+
+            <div
+                class="color green
+                ${currentNote.color === "green"
+                    ? "active"
+                    : ""}"
+                onclick="changeColor('green')"
+            ></div>
+
+
+            <div
+                class="color orange
+                ${currentNote.color === "orange"
+                    ? "active"
+                    : ""}"
+                onclick="changeColor('orange')"
+            ></div>
+
+        </div>
+
+    `;
+
+
+    applyNoteColor();
+
+}
+
+
+/* =========================
+   UPDATE TITLE
+========================= */
+
+function updateTitle() {
+
+    if (!currentNote)
+        return;
+
+
+    currentNote.title =
+        document
+            .getElementById("title")
+            .value;
+
+
+    saveNotes();
+
+    updateStatus();
+
+    renderNoteList();
+
+}
+
+
+/* =========================
+   UPDATE CONTENT
+========================= */
+
+function updateContent() {
+
+    if (!currentNote)
+        return;
+
+
+    currentNote.content =
+        document
+            .getElementById("content")
+            .value;
+
+
+    saveNotes();
+
+    updateStatus();
+
+    renderNoteList();
+
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+let statusTimer;
+
+
+function updateStatus() {
+
+    const status =
+        document.getElementById(
+            "status"
+        );
+
+
+    if (!status)
+        return;
+
+
+    status.textContent =
+        "Saving...";
+
+
+    clearTimeout(statusTimer);
+
+
+    statusTimer =
+        setTimeout(() => {
+
+            status.textContent =
+                "Saved";
+
+        }, 500);
+
+}
+
+
+/* =========================
+   DELETE
+========================= */
+
+function deleteNote() {
+
+    if (!currentNote)
+        return;
+
+
+    const confirmed =
+        confirm(
+            "Delete this note?"
+        );
+
+
+    if (!confirmed)
+        return;
+
+
+    notes =
+        notes.filter(
+            note =>
+                note.id !==
+                currentNote.id
+        );
+
+
+    currentNote = null;
+
+
+    saveNotes();
+
+    renderNoteList();
+
+
+    document
+        .getElementById("editor")
+        .innerHTML = `
+
+            <div class="empty">
+
+                <div>
+
+                    <h2>
+                        Your notes
+                    </h2>
+
+                    <p>
+                        Create a note to get started.
+                    </p>
+
+                </div>
+
+            </div>
+
+        `;
+
+}
+
+
+/* =========================
+   NOTE LIST
+========================= */
+
+function renderNoteList(
+    filteredNotes = notes
+) {
+
+    const list =
+        document.getElementById(
+            "noteList"
+        );
+
+
+    list.innerHTML = "";
+
+
+    filteredNotes.forEach(
+        note => {
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+
+            item.className =
+                "note-item";
+
+
+            if (
+                currentNote &&
+                currentNote.id ===
+                note.id
+            ) {
+
+                item.classList.add(
+                    "active"
+                );
+
+            }
+
+
+            item.innerHTML = `
+
+                <div
+                    class="note-item-title"
+                >
+
+                    ${escapeHTML(
+                        note.title ||
+                        "Untitled Note"
+                    )}
+
+                </div>
+
+
+                <div
+                    class="note-item-preview"
+                >
+
+                    ${escapeHTML(
+                        note.content ||
+                        "Empty note"
+                    )}
+
+                </div>
+
+            `;
+
+
+            item.onclick =
+                () =>
+                    openNote(note.id);
+
+
+            list.appendChild(item);
+
+        }
+    );
+
+}
+
+
+/* =========================
+   SEARCH
+========================= */
+
+function searchNotes() {
+
+    const query =
+        document
+            .getElementById("search")
+            .value
+            .toLowerCase()
+            .trim();
+
+
+    const filtered =
+        notes.filter(
+            note =>
+
+                note.title
+                    .toLowerCase()
+                    .includes(query)
+
+                ||
+
+                note.content
+                    .toLowerCase()
+                    .includes(query)
+        );
+
+
+    renderNoteList(filtered);
+
+}
+
+
+/* =========================
+   COLOR
+========================= */
+
+function changeColor(color) {
+
+    if (!currentNote)
+        return;
+
+
+    currentNote.color =
+        color;
+
+
+    saveNotes();
+
+    renderEditor();
+
+}
+
+
+/* =========================
+   APPLY COLOR
+========================= */
+
+function applyNoteColor() {
+
+    if (!currentNote)
+        return;
+
+
+    const content =
+        document.getElementById(
+            "content"
+        );
+
+
+    if (!content)
+        return;
+
+
+    const colors = {
+
+        blue:
+            "rgba(56,189,248,0.12)",
+
+        purple:
+            "rgba(167,139,250,0.12)",
+
+        pink:
+            "rgba(244,114,182,0.12)",
+
+        green:
+            "rgba(52,211,153,0.12)",
+
+        orange:
+            "rgba(251,146,60,0.12)"
+
+    };
+
+
+    content.style.background =
+        colors[
+            currentNote.color
+        ];
+
+}
+
+
+/* =========================
+   ESCAPE
+========================= */
+
+function escapeHTML(text) {
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+
+    div.textContent =
+        text;
+
+
+    return div.innerHTML;
+
+}
+
+
+/* =========================
+   INITIALIZE
+========================= */
+
+renderNoteList();
+
+
+if (notes.length > 0) {
+
+    openNote(notes[0].id);
+
+}
+
+
+/* =========================
+   PWA INSTALL
+========================= */
+
+let deferredPrompt = null;
+
+
+const installButton =
+    document.getElementById(
+        "installButton"
+    );
+
+
+window.addEventListener(
+    "beforeinstallprompt",
+    event => {
+
+        event.preventDefault();
+
+        deferredPrompt = event;
+
+        installButton.style.display =
+            "block";
+
+    }
+);
+
+
+installButton.addEventListener(
+    "click",
+    async () => {
+
+        if (!deferredPrompt)
+            return;
+
+
+        deferredPrompt.prompt();
+
+
+        await deferredPrompt.userChoice;
+
+
+        deferredPrompt = null;
+
+        installButton.style.display =
+            "none";
+
+    }
+);
+
+
+window.addEventListener(
+    "appinstalled",
+    () => {
+
+        installButton.style.display =
+            "none";
+
+    }
+);
+
+
+/* =========================
+   SERVICE WORKER
+========================= */
+
+if (
+    "serviceWorker" in navigator
+) {
+
+    window.addEventListener(
+        "load",
+        () => {
+
+            navigator.serviceWorker
+                .register(
+                    "service-worker.js"
+                )
+                .then(
+                    registration => {
+
+                        console.log(
+                            "Glass Notes is ready for offline use."
+                        );
+
+                    }
+                )
+                .catch(
+                    error => {
+
+                        console.error(
+                            "Service worker error:",
+                            error
+                        );
+
+                    }
+                );
+
+        }
+    );
+
+}
+
+</script>
+
+
+</body>
+
+</html>
